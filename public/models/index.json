@@ -1,0 +1,217 @@
+[
+  {
+    "id": "parts/body-floor",
+    "name": "body-floor",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/body-floor-guard",
+    "name": "body-floor-guard",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/body-lid",
+    "name": "body-lid",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/body-lid-cap",
+    "name": "body-lid-cap",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/body-panel-back",
+    "name": "body-panel-back",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/body-panel-front",
+    "name": "body-panel-front",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/body-panel-left",
+    "name": "body-panel-left",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/body-panel-right",
+    "name": "body-panel-right",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/body-zero-adapter",
+    "name": "body-zero-adapter",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/camera-mount",
+    "name": "camera-mount",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/grab-head",
+    "name": "grab-head",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/grab-jaws",
+    "name": "grab-jaws",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/grab-neck",
+    "name": "grab-neck",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/head-neck",
+    "name": "head-neck",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/motor-mount",
+    "name": "motor-mount",
+    "category": "Printed parts"
+  },
+  {
+    "id": "assemblies/compact/floor",
+    "name": "compact/floor",
+    "category": "Assemblies"
+  },
+  {
+    "id": "assemblies/compact/grab",
+    "name": "compact/grab",
+    "category": "Assemblies"
+  },
+  {
+    "id": "assemblies/compact/robot",
+    "name": "compact/robot",
+    "category": "Assemblies"
+  },
+  {
+    "id": "assemblies/compact/steps/camera",
+    "name": "compact/steps/camera",
+    "category": "Assemblies"
+  },
+  {
+    "id": "assemblies/compact/steps/head",
+    "name": "compact/steps/head",
+    "category": "Assemblies"
+  },
+  {
+    "id": "assemblies/compact/steps/lid",
+    "name": "compact/steps/lid",
+    "category": "Assemblies"
+  },
+  {
+    "id": "assemblies/compact/steps/motor",
+    "name": "compact/steps/motor",
+    "category": "Assemblies"
+  },
+  {
+    "id": "assemblies/compact/steps/mounts",
+    "name": "compact/steps/mounts",
+    "category": "Assemblies"
+  },
+  {
+    "id": "assemblies/compact/steps/stack",
+    "name": "compact/steps/stack",
+    "category": "Assemblies"
+  },
+  {
+    "id": "assemblies/compact/steps/standoffs",
+    "name": "compact/steps/standoffs",
+    "category": "Assemblies"
+  },
+  {
+    "id": "assemblies/compact/steps/tilt",
+    "name": "compact/steps/tilt",
+    "category": "Assemblies"
+  },
+  {
+    "id": "assemblies/compact/steps/ups",
+    "name": "compact/steps/ups",
+    "category": "Assemblies"
+  },
+  {
+    "id": "hardware/buzzer",
+    "name": "buzzer",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/camera-ir-175",
+    "name": "camera-ir-175",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/camera-ir-led",
+    "name": "camera-ir-led",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/fasteners",
+    "name": "fasteners",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/l298n-mini",
+    "name": "l298n-mini",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/mecanum-50",
+    "name": "mecanum-50",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/n20-motor",
+    "name": "n20-motor",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/rpi-3a-plus",
+    "name": "rpi-3a-plus",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/rpi-3b-plus",
+    "name": "rpi-3b-plus",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/rpi-zero-2w",
+    "name": "rpi-zero-2w",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/servo-sg90",
+    "name": "servo-sg90",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/servo-sg90-horns",
+    "name": "servo-sg90-horns",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/terminal-block",
+    "name": "terminal-block",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/ups-2s",
+    "name": "ups-2s",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/usb-microphone",
+    "name": "usb-microphone",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/wheel-28",
+    "name": "wheel-28",
+    "category": "Hardware"
+  }
+]
