@@ -1,0 +1,97 @@
+[
+  {
+    "id": "parts/camera-mount",
+    "name": "camera-mount",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/camera-u",
+    "name": "camera-u",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/extension-base",
+    "name": "extension-base",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/extension-camera",
+    "name": "extension-camera",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/motor-mount",
+    "name": "motor-mount",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/plate-bottom",
+    "name": "plate-bottom",
+    "category": "Printed parts"
+  },
+  {
+    "id": "parts/plate-top",
+    "name": "plate-top",
+    "category": "Printed parts"
+  },
+  {
+    "id": "assemblies/robot",
+    "name": "robot",
+    "category": "Assemblies"
+  },
+  {
+    "id": "hardware/battery-holder-18650",
+    "name": "battery-holder-18650",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/camera-ir-175",
+    "name": "camera-ir-175",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/fasteners",
+    "name": "fasteners",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/l298n-mini",
+    "name": "l298n-mini",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/n20-motor",
+    "name": "n20-motor",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/rpi-3a-plus",
+    "name": "rpi-3a-plus",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/rpi-3b-plus",
+    "name": "rpi-3b-plus",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/rpi-zero-2w",
+    "name": "rpi-zero-2w",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/servo-sg90",
+    "name": "servo-sg90",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/servo-sg90-horns",
+    "name": "servo-sg90-horns",
+    "category": "Hardware"
+  },
+  {
+    "id": "hardware/wheel-28",
+    "name": "wheel-28",
+    "category": "Hardware"
+  }
+]

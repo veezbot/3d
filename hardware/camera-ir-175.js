@@ -1,0 +1,95 @@
+// VeezBot - veezbot.com
+// IR camera module for the Raspberry Pi, 175° fisheye lens. Units: mm.
+// Frame: plate min corner at the origin, lens along +z.
+// Sketch-first: plate and block are top-view drawings extruded, the lens barrel and the dome revolved profiles.
+
+const { body, replicad } = require('../lib/occ')
+const { circle, extrudeZ, minus, polygon, rect, revolveZ, roundedRect, union } = require('../lib/shapes')
+
+// BASE PLATE
+const PLATE_L = 32 // Length
+const PLATE_H = 26.5 // Height
+const PLATE_E = 1 // Thickness
+
+const HOLE_OFFSET_X = 2
+const HOLE_OFFSET_Y = 2
+const HOLE_SPACING_Y = 13.5
+const HOLE_DIAM = 2
+const HOLE_SIZE = 'M2'
+
+// CENTRAL BLOCK
+const BLOCK_L = 22.75
+const BLOCK_H = 25.65
+const BLOCK_E = 6
+const BLOCK_FILLET = 5
+
+const CENTER = [PLATE_L / 2, HOLE_OFFSET_Y + HOLE_SPACING_Y / 2]
+
+// CYLINDERS, stacked on the block, bottom to top: [diameter, height]
+const CYLINDERS = [
+  [15, 5],
+  [12, 4],
+  [21.5, 2.5],
+  [18.5, 2.5],
+]
+
+// DOME: spherical cap of height DOME_H cut from a sphere of diameter DOME_D.
+const DOME_D = 22.5
+const DOME_H = 3
+
+const HOLES = [
+  [HOLE_OFFSET_X, PLATE_H - HOLE_OFFSET_Y],
+  [HOLE_OFFSET_X, PLATE_H - HOLE_OFFSET_Y - HOLE_SPACING_Y],
+  [PLATE_L - HOLE_OFFSET_X, PLATE_H - HOLE_OFFSET_Y],
+  [PLATE_L - HOLE_OFFSET_X, PLATE_H - HOLE_OFFSET_Y - HOLE_SPACING_Y],
+]
+
+const BARREL_Z = PLATE_E + BLOCK_E
+const DOME_Z = BARREL_Z + CYLINDERS.reduce((z, [, h]) => z + h, 0)
+
+const plateSketch = () => minus(rect([0, 0], [PLATE_L, PLATE_H]), HOLES.map((p) => circle(p, HOLE_DIAM / 2)))
+
+const blockSketch = () => roundedRect([CENTER[0] - BLOCK_L / 2, CENTER[1] - BLOCK_H / 2], [CENTER[0] + BLOCK_L / 2, CENTER[1] + BLOCK_H / 2], BLOCK_FILLET)
+
+// (radius, z) outline of the stacked cylinders: a staircase closed on the axis.
+const barrelProfile = () => {
+  const points = [[0, BARREL_Z]]
+  let z = BARREL_Z
+  for (const [d, h] of CYLINDERS) {
+    points.push([d / 2, z], [d / 2, z + h])
+    z += h
+  }
+  points.push([0, z])
+  return polygon(points)
+}
+
+// (radius, z) outline of the spherical cap: its base at DOME_Z.
+const domeProfile = () => {
+  const r = DOME_D / 2
+  const zc = DOME_Z + DOME_H - r // sphere center
+  const a = Math.sqrt(r * r - (DOME_Z - zc) ** 2) // base radius
+  const mid = (Math.atan2(DOME_Z - zc, a) + Math.PI / 2) / 2
+  return replicad.draw([0, DOME_Z]).lineTo([a, DOME_Z])
+    .threePointsArcTo([0, DOME_Z + DOME_H], [r * Math.cos(mid), zc + r * Math.sin(mid)]).close()
+}
+
+// Bodies by material: what a part takes its references from (plate holes, lens axis).
+const model = () => ({
+  plate: extrudeZ(plateSketch(), 0, PLATE_E),
+  body: union([extrudeZ(blockSketch(), PLATE_E, BARREL_Z), revolveZ(barrelProfile(), CENTER)]),
+  lens: revolveZ(domeProfile(), CENTER),
+})
+
+const main = () => {
+  const m = model()
+  return [body(m.plate, 'pcb'), body(m.body, 'blackPlastic'), body(m.lens, 'glass')]
+}
+
+// What a printed part needs to hold the camera.
+const CAMERA_IR_175 = {
+  size: [PLATE_L, PLATE_H],
+  thickness: PLATE_E,
+  holes: { size: HOLE_SIZE, diameter: HOLE_DIAM, at: HOLES },
+}
+
+module.exports = { main, model, CAMERA_IR_175 }

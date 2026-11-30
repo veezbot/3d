@@ -1,0 +1,25 @@
+// VeezBot - veezbot.com
+// Raspberry Pi 3 Model A+. Positions from the official mechanical drawing.
+
+const { raspberryPi, mounting } = require('../lib/raspberry-pi')
+
+const BOARD = {
+  size: [65, 56],
+  components: [
+    { type: 'usbA', edge: 'right', at: 31.45, overhang: 2.1 },
+    { type: 'microUsb', edge: 'front', at: 10.6, overhang: 1.2 },
+    { type: 'hdmi', edge: 'front', at: 32, overhang: 1.5 },
+    { type: 'jack', edge: 'front', at: 53.5 },
+    { type: 'ffc15', at: [45, 11.5] }, // camera
+    { type: 'ffc15', at: [4, 28] }, // display
+    { type: 'gpio', at: [32.5, 52.5] },
+    { type: 'chip', at: [29, 32] },
+    { type: 'sdSlot', edge: 'left', at: 28, side: 'bottom' },
+  ],
+}
+
+const RPI_3A_PLUS = mounting(BOARD)
+
+const main = () => raspberryPi(BOARD)
+
+module.exports = { main, RPI_3A_PLUS }

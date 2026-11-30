@@ -1,0 +1,25 @@
+/* VeezBot - veezbot.com */
+:root { --bg: #060b14; --panel: #0b1f30; --accent: #00c2ff; --text: #e2e8f0; --muted: #7a8a9e; --error: #ff6b6b; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, sans-serif; }
+
+.viewer { display: flex; height: 100%; }
+.viewer aside { width: 220px; flex: none; background: var(--panel); padding: 12px; overflow-y: auto;
+  border-right: 1px solid #00c2ff33; }
+.viewer aside h1 { font-size: 14px; margin: 0 0 12px; color: var(--accent); }
+.viewer aside h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 4px; }
+.viewer aside a { display: block; color: var(--text); text-decoration: none; padding: 5px 8px; border-radius: 4px; }
+.viewer aside a:hover { background: #00c2ff1a; }
+.viewer aside a.active { background: #00c2ff33; color: var(--accent); }
+.error-inline { color: var(--error); }
+
+.stage { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+.stage canvas { display: block; }
+.stage .status { position: absolute; left: 12px; bottom: 10px; color: var(--muted); pointer-events: none; }
+.stage .tools { position: absolute; right: 12px; top: 10px; display: flex; gap: 6px; z-index: 1; }
+.stage .tools button { background: var(--panel); color: var(--text); border: 1px solid #00c2ff33; border-radius: 4px;
+  padding: 4px 10px; cursor: pointer; font: inherit; }
+.stage .tools button.on { color: var(--accent); border-color: var(--accent); }
+.stage .error { position: absolute; inset: 12px 12px auto; margin: 0; background: #2a0e14ee; color: var(--error);
+  padding: 12px; border-radius: 6px; white-space: pre-wrap; font: 12px/1.4 ui-monospace, monospace; max-height: 60%;
+  overflow: auto; z-index: 2; }
