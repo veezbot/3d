@@ -62,9 +62,9 @@ export const createMeasure = ({ scene, camera, canvas }) => {
     // The raycaster ignores visibility: hidden ghosts filtered here.
     const hits = raycaster.intersectObject(model, true).filter((h) => h.object.visible)
     const [hit] = hits
-    // A circle hidden behind the surface under the pointer (the far end of a hole) is not the one looked at; a ghost
-    // is see-through, it hides nothing.
-    const wall = hits.find((h) => !h.object.userData.ghost)
+    // A circle hidden behind the surface under the pointer (the far end of a hole) is not the one looked at; a
+    // see-through body (ghost, x-ray) hides nothing.
+    const wall = hits.find((h) => !h.object.material.transparent)
     const seen = (c) => !wall || c.center.distanceTo(camera.position) <= wall.distance + c.radius + 0.01
     let best = null
     for (const circle of circles) {

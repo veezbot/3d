@@ -1,6 +1,6 @@
 // VeezBot - veezbot.com
 // The viewer's 3D stage, imperative three.js behind the React page: the shared scene, orbit controls, grid, the shown
-// model, its ghost hardware, its dimensions and the measure tool, their labels in one HTML layer over the canvas.
+// model (x-ray or not), its ghost hardware, its dimensions and the measure tool, their labels in one HTML layer over the canvas.
 
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -10,10 +10,11 @@ import { createDimensions } from './dimensions.js'
 import { createMeasure } from './measure.js'
 
 const BACKGROUND = 0x060b14
+const XRAY_OPACITY = 0.35
 
 /**
  * @param {HTMLElement} container the element the canvas fills
- * @param {{ onChange?: (state: { wireframe: boolean, grid: boolean, ghosts: boolean, dimensions: boolean,
+ * @param {{ onChange?: (state: { wireframe: boolean, grid: boolean, ghosts: boolean, xray: boolean, dimensions: boolean,
  *   dimensionsThrough: boolean, measuring: boolean }) => void }} [options]
  *   onChange: after every toggle
  */
@@ -41,8 +42,16 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
   let model = null
   let wireframe = false
   let ghosts = true
-  const state = () => ({ wireframe, grid: grid.visible, ghosts, dimensions: dimensions.visible,
+  let xray = false
+  const state = () => ({ wireframe, grid: grid.visible, ghosts, xray, dimensions: dimensions.visible,
     dimensionsThrough: dimensions.through, measuring: measure.enabled })
+
+  // X-ray: the model's own bodies see-through, every face drawn (no depth write), its holes and the held hardware
+  // seen through the walls. Ghosts keep their own look.
+  const applyXray = () => model?.traverse((o) => {
+    if (!o.isMesh || o.userData.ghost) return
+    Object.assign(o.material, { transparent: xray, opacity: xray ? XRAY_OPACITY : 1, depthWrite: !xray })
+  })
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = container
@@ -76,6 +85,7 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
       }
       model = next
       scene.add(model)
+      applyXray()
       measure.setModel(model, model.userData.circles, { keep: keepView })
       const box = new THREE.Box3()
       model.traverse((o) => { if (o.isMesh && !o.userData.ghost) box.expandByObject(o) })
@@ -96,6 +106,11 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
     toggleGhosts() {
       ghosts = !ghosts
       for (const o of model?.userData.ghosts ?? []) o.visible = ghosts
+      onChange(state())
+    },
+    toggleXray() {
+      xray = !xray
+      applyXray()
       onChange(state())
     },
     toggleDimensions() {

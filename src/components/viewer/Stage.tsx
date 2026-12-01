@@ -13,6 +13,8 @@ const TOOLS = [
   { key: 'w', label: 'Wire', title: 'Wireframe (W)', run: (v: ViewerHandle) => v.toggleWireframe(), on: 'wireframe' },
   { key: 'g', label: 'Grid', title: 'Grid (G)', run: (v: ViewerHandle) => v.toggleGrid(), on: 'grid' },
   { key: 'h', label: 'Hardware', title: 'Held hardware, see-through (H)', run: (v: ViewerHandle) => v.toggleGhosts(), on: 'ghosts' },
+  { key: 'x', label: 'X-ray', title: 'The part see-through (X): its holes and the held hardware through the walls',
+    run: (v: ViewerHandle) => v.toggleXray(), on: 'xray' },
   { key: 'd', label: 'Dims', title: 'Dimensions (D): overall size, and the datasheet ones the model declares',
     run: (v: ViewerHandle) => v.toggleDimensions(), on: 'dimensions' },
   { key: 't', label: 'Through', title: 'Dimensions drawn through the part (T), else faint where it hides them',
@@ -24,7 +26,7 @@ const TOOLS = [
 export function Stage({ modelId }: { modelId: string | null }) {
   const container = useRef<HTMLDivElement>(null)
   const viewer = useRef<ViewerHandle | null>(null)
-  const [toggles, setToggles] = useState({ wireframe: false, grid: true, ghosts: true, dimensions: true, dimensionsThrough: false, measuring: false })
+  const [toggles, setToggles] = useState({ wireframe: false, grid: true, ghosts: true, xray: false, dimensions: true, dimensionsThrough: false, measuring: false })
   const [status, setStatus] = useState('')
   const [error, setError] = useState<string | null>(null)
 
