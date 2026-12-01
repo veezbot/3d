@@ -4,59 +4,23 @@
 // then to the vertices of the triangle under the pointer, else the surface point itself.
 
 import * as THREE from 'three'
-import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js'
+import { dispose, fmt, label as htmlLabel, marker as point, segment as line, setSegment, xyz } from './annotations.js'
 
 const SNAP_CIRCLE_PX = 14
 const SNAP_VERTEX_PX = 8
 const CLICK_PX = 4 // a pointer moving more between down and up was orbiting the view
 const COLOR = 0xffd166
 
-const fmt = (v) => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2)
-const xyz = (p) => `x ${fmt(p.x)}  y ${fmt(p.y)}  z ${fmt(p.z)}`
-
-// Drawn over the model (no depth test): a measure stays readable through the part.
-const overlay = (object) => {
-  object.renderOrder = 999
-  object.material.depthTest = false
-  object.material.transparent = true
-  return object
-}
-const marker = () => overlay(new THREE.Points(
-  new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3)),
-  new THREE.PointsMaterial({ color: COLOR, size: 7, sizeAttenuation: false }),
-))
-const segment = () => overlay(new THREE.Line(
-  new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(6, 3)),
-  new THREE.LineBasicMaterial({ color: COLOR }),
-))
-const setSegment = (line, a, b) => {
-  line.geometry.attributes.position.array.set([...a.toArray(), ...b.toArray()])
-  line.geometry.attributes.position.needsUpdate = true
-  line.geometry.computeBoundingSphere()
-}
-const label = (className, center = [0.5, 0.5]) => {
-  const div = document.createElement('div')
-  div.className = `dim ${className}`
-  const object = new CSS2DObject(div)
-  object.center.set(...center)
-  return object
-}
+const marker = () => point(COLOR)
+const segment = () => line(COLOR)
+const label = (className, center) => htmlLabel(`dim ${className}`, center)
 const distanceText = (a, b) => {
   const d = b.clone().sub(a)
   return `${fmt(d.length())} mm\nΔx ${fmt(Math.abs(d.x))}  Δy ${fmt(Math.abs(d.y))}  Δz ${fmt(Math.abs(d.z))}`
 }
 const pointText = ({ point, circle }) => (circle ? `${xyz(point)}\nØ ${fmt(2 * circle.radius)} center` : xyz(point))
 
-const dispose = (object) => object.traverse((o) => {
-  o.geometry?.dispose()
-  o.material?.dispose()
-  o.element?.remove()
-})
-
-export const createMeasure = ({ scene, camera, canvas, stage }) => {
-  const labels = new CSS2DRenderer()
-  labels.domElement.className = 'labels'
-  stage.append(labels.domElement)
+export const createMeasure = ({ scene, camera, canvas }) => {
   const raycaster = new THREE.Raycaster()
   const done = new THREE.Group() // finished measures
   const live = new THREE.Group() // hover point, start point and the line following the pointer
@@ -178,14 +142,11 @@ export const createMeasure = ({ scene, camera, canvas, stage }) => {
       if (!keep) clearDone()
       refreshLive(null)
     },
-    setSize: (w, h) => labels.setSize(w, h),
-    render: () => labels.render(scene, camera),
     dispose() {
       listening.abort()
       scene.remove(done, live)
       dispose(done)
       dispose(live)
-      labels.domElement.remove()
     },
   }
 }

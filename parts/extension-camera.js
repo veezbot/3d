@@ -3,9 +3,9 @@
 // the front and hangs by its ears under the extension. Units: mm.
 // Frame: lib/chassis.js, its bottom face at z = 0 (it sits on the top plate).
 
-const { body, place } = require('../lib/occ')
+const { body, diameter, dimension, place } = require('../lib/occ')
 const { CHASSIS } = require('../lib/chassis')
-const { clearanceHoles } = require('../lib/fasteners')
+const { clearanceHoles, clearanceRadius } = require('../lib/fasteners')
 const { PRINT_CLEARANCE: C } = require('../lib/print')
 const { rect, union } = require('../lib/shapes')
 const servo = require('../hardware/servo-sg90')
@@ -40,6 +40,19 @@ const placeServo = (shape) =>
 // The hardware it holds, in place (the viewer's ghosts, the assemblies).
 const held = () => place(servo.main(), placeServo)
 
+// Datasheet: the pan axis from the plate's front edge, the servo's slot and ear holes.
+const dimensions = () => {
+  const T = CHASSIS.plate.thickness
+  const edge = CHASSIS.plate.min[0]
+  return [
+    dimension('pan axis', [AXIS[0], AXIS[1], T], [edge, AXIS[1], T], [0, 0, 4]),
+    dimension('slot', [BACK_X + C, Y0 - C, T], [BACK_X - DEPTH - C, Y0 - C, T], [0, 0, 2]),
+    dimension('slot', [BACK_X + C, Y0 - C, T], [BACK_X + C, Y1 + C, T], [0, 0, 2]),
+    dimension('ear holes', [...EAR_HOLES[0], T], [...EAR_HOLES[1], T], [-DEPTH / 2 - 3, 0, 0]),
+    diameter('ear hole', [...EAR_HOLES[1], T], 2 * clearanceRadius(SERVO_SG90.ears.size)),
+  ]
+}
+
 const EXTENSION_CAMERA = { panAxis: AXIS, placeServo }
 
-module.exports = { main, held, EXTENSION_CAMERA }
+module.exports = { main, held, dimensions, EXTENSION_CAMERA }

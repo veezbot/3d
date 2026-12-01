@@ -35,11 +35,11 @@ const write = (path, data) => {
 const renderer = await openRenderer()
 for (const model of wanted.length > 0 ? models.filter((m) => wanted.includes(m.name)) : models) {
   const started = Date.now()
-  const bodies = await evaluate(model)
-  const glb = toGlb(bodies)
+  const evaluated = await evaluate(model)
+  const glb = toGlb(evaluated)
   write(model.glb, glb)
   write(model.image, await renderer.render(glb))
-  if (model.stl) write(model.stl, toStl(bodies))
+  if (model.stl) write(model.stl, toStl(evaluated.bodies))
   console.log(`[${model.source}] ${[model.glb, model.image, model.stl].filter(Boolean).join(', ')} (${Date.now() - started} ms)`)
 }
 await renderer.close()

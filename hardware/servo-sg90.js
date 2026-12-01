@@ -3,7 +3,7 @@
 // Frame: shaft along +z, body min corner at the origin, length along x, depth along y.
 // Sketch-first: every feature is a top-view drawing extruded along z.
 
-const { body } = require('../lib/occ')
+const { body, diameter, dimension } = require('../lib/occ')
 const { circle, extrudeZ, minus, rect, stadium, union } = require('../lib/shapes')
 
 const BODY = [22.8, 11.9, 23.9] // length, depth, height
@@ -76,6 +76,25 @@ const main = (options) => {
   return [body(m.body, 'blackPlastic'), body(m.shaft, 'stainless'), body(m.horn, 'blackPlastic')]
 }
 
+// Datasheet: what to check on a bought one with calipers, and what the parts hold it by.
+const dimensions = () => {
+  const earTop = EAR.z + EAR.thickness
+  const [shaftX, shaftY] = SHAFT.at
+  // Close to the geometry, each on a free side: the overall size lines (the viewer's) sit further out. ~10 at most.
+  return [
+    dimension('body', [0, 0, 0], [L, 0, 0], [0, -3, 0]),
+    dimension('depth', [L, 0, 0], [L, D, 0], [3, 0, 0]),
+    dimension('height', [0, 0, 0], [0, 0, H], [-3, 0, 0]),
+    dimension('ears', [-EAR.length, D, earTop], [L + EAR.length, D, earTop], [0, 3, 0]),
+    dimension('ear holes', [-EAR.holeInset, D / 2, earTop], [L + EAR.holeInset, D / 2, earTop], [0, -D / 2 - 3, 0]),
+    dimension('ear bottom', [L + EAR.length, D, 0], [L + EAR.length, D, EAR.z], [0, 3, 0]),
+    dimension('shaft axis', [L, shaftY, SHAFT.top], [shaftX, shaftY, SHAFT.top], [0, 0, 3]),
+    dimension('shaft top', [L, 0, 0], [L, 0, SHAFT.top], [3, -3, 0]),
+    diameter('ear hole', [L + EAR.holeInset, D / 2, earTop], EAR.holeDiameter),
+    diameter('shaft', [shaftX, shaftY, SHAFT.top], SHAFT.diameter, [0, 1, 0]),
+  ]
+}
+
 // What a printed part needs to hold the servo or its horn.
 const SERVO_SG90 = {
   body: BODY,
@@ -86,4 +105,4 @@ const SERVO_SG90 = {
   horn: { ...HORN, arm: { ...HORN.arm, z: HORN_ARM } },
 }
 
-module.exports = { main, model, horn, keepout, SERVO_SG90 }
+module.exports = { main, model, horn, keepout, dimensions, SERVO_SG90 }

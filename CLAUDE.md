@@ -29,6 +29,9 @@ parts, the bought hardware around them, assemblies. Units: mm. Public, MIT.
   (`MOTOR_MOUNT`, `CAMERA_MOUNT.placeServo`), the assemblies place everything through these exports and `lib/chassis.js`.
 - A part holding hardware exports `held()`, that hardware placed in its frame: the viewer draws it as x-ray ghosts
   (never in the STL nor the PNG), the assemblies reuse it instead of placing the hardware again.
+- A model can export `dimensions()`, its datasheet (`dimension(name, from, to, offset)`, `diameter()`, `lib/occ.js`): what to check
+  with calipers or what other parts rely on, ~10 at most, points from its own constants (`hardware/servo-sg90.js`).
+  The viewer draws them with the overall size and shows the measured distance, never a typed value.
 - replicad traps: every transform consumes its shape (`clone()` / `copy()` to reuse it); a named plane's origin is a
   point (a number is an offset along its normal, and 'XZ' points -y); the kernel's chamfer fails when two chamfers eat
   a face (`chamferedBox` intersects three views instead).
@@ -38,7 +41,7 @@ parts, the bought hardware around them, assemblies. Units: mm. Public, MIT.
   `/models/index.json` and `/models/<id>.glb` evaluated live in Node (`scripts/models.mjs`, shared with the build) and
   signals every `.js` change under the model folders or `lib/`; the built site serves the same paths from
   `public/models/`, nothing evaluated. The page only draws GLBs (`toGlb`: bodies, materials, circles for the measure
-  tool, ghost flags).
+  tool, ghost flags, declared dimensions).
 - Site deploy (prd, `3d.veezbot.com`): `Dockerfile` here, its config in the private `workspace` repo. No module of
   `src/my-stack/` is imported: the kit copies are local (public repo), a clone must build without them.
 - `pnpm build [name...]` writes `public/models/<folder>/<name>.glb` + `index.json`, `images/<folder>/<name>.png` and

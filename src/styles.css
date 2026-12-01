@@ -1,6 +1,6 @@
 /* VeezBot - veezbot.com */
 :root { --bg: #060b14; --panel: #0b1f30; --accent: #00c2ff; --text: #e2e8f0; --muted: #7a8a9e; --error: #ff6b6b;
-  --dim: #ffd166; }
+  --dim: #ffd166; --datasheet: #8ee6a8; --diameter: #f49ac1; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, sans-serif; }
 
@@ -25,8 +25,16 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   padding: 12px; border-radius: 6px; white-space: pre-wrap; font: 12px/1.4 ui-monospace, monospace; max-height: 60%;
   overflow: auto; z-index: 2; }
 
-/* Measure tool (features/viewer/client/measure.js) */
+/* Labels of the measure tool and the dimensions (features/viewer/client/viewer.js) */
 .labels { position: absolute; inset: 0; pointer-events: none; }
+
+/* Measure tool (features/viewer/client/measure.js) */
 .dim { background: #0b1f30e6; color: var(--dim); border: 1px solid #ffd16655; border-radius: 4px; padding: 2px 6px;
   font: 11px/1.35 ui-monospace, monospace; white-space: pre; }
 .dim.done { font-weight: 600; }
+
+/* Dimensions (features/viewer/client/dimensions.js) */
+.datasheet { color: var(--datasheet); background: #060b14cc; border-radius: 3px; padding: 0 4px;
+  font: 11px/1.35 ui-monospace, monospace; white-space: pre; }
+.datasheet.size { color: var(--muted); }
+.datasheet.diameter { color: var(--diameter); }

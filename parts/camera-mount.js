@@ -8,7 +8,7 @@
 // - ear screws: at the 2.5 mm circles found on the placed servo, one side-view sketch of circles extruded;
 // - pivot: coaxial with the shaft found on the placed servo.
 
-const { body, circles, log, place, silhouette } = require('../lib/occ')
+const { body, circles, diameter, dimension, log, place, silhouette } = require('../lib/occ')
 const { clearanceRadius, tapRadius } = require('../lib/fasteners')
 const { PRINT_CLEARANCE: C } = require('../lib/print')
 const { chamferedBox, circle, extrudeX, extrudeZ, union } = require('../lib/shapes')
@@ -78,6 +78,21 @@ const main = () => {
   return [body(tools.reduce((part, tool) => part.cut(tool), chamferedBox([X0, Y0, 0], [X1, Y1, TOP], CHAMFER)))]
 }
 
+// Datasheet: the camera holes (placed with the camera), the tilt axis from the bottom and the front face.
+const dimensions = () => {
+  const [[hx0, hy0], [, hy1], [hx1]] = CAMERA_IR_175.holes.at.map(([x, y]) => [CAM_L - x, y]) // turned about y
+  const [ay, az] = [TILT_Y, FLOOR + S_DEPTH / 2]
+  return [
+    dimension('camera holes', [hx0, hy0, TOP], [hx1, hy0, TOP], [0, 0, 2]),
+    dimension('camera holes', [hx0, hy0, TOP], [hx0, hy1, TOP], [0, 0, 2]),
+    dimension('tilt axis', [X0, ay, 0], [X0, ay, az], [-3, 0, 0]),
+    dimension('tilt axis', [X0, Y0, TOP], [X0, ay, TOP], [0, 0, 3]),
+    dimension('span', [X0, Y1, TOP], [X1, Y1, TOP], [0, 3, 0]),
+    diameter('camera hole', [hx1, hy1, TOP], 2 * clearanceRadius(CAMERA_IR_175.holes.size)),
+    diameter('pivot', [X1, ay, az], 2 * tapRadius(EARS.size), [0, 1, 0]),
+  ]
+}
+
 // The hardware it holds, in place (the viewer's ghosts, the assemblies).
 const held = () => [place(servo.main({ hornSides: 1 }), placeServo), place(camera.main(), placeCamera)]
 
@@ -90,4 +105,4 @@ const CAMERA_MOUNT = {
   placeCamera,
 }
 
-module.exports = { main, held, CAMERA_MOUNT }
+module.exports = { main, held, dimensions, CAMERA_MOUNT }

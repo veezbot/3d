@@ -5,7 +5,7 @@
 // Sketch-first: block (chamfered octagon) and ears (with their holes) are top-view drawings; the cavity is front-view
 // (x, z) D profiles extruded along y, the counterbores' bite in the wall the one other cut.
 
-const { body, place } = require('../lib/occ')
+const { body, diameter, dimension, place } = require('../lib/occ')
 const { clearanceRadius, counterboreRadius, SIZES } = require('../lib/fasteners')
 const { PRINT_CLEARANCE: C } = require('../lib/print')
 const { chamferedBox, circle, extrudeY, extrudeZ, minus, rect, roundedRect, union } = require('../lib/shapes')
@@ -72,7 +72,24 @@ const MOTOR_MOUNT = {
   length: Y1, // shaft-side face
 }
 
+// Datasheet: the screw holes the plate drills, the motor axis height, the block.
+const dimensions = () => {
+  const [[ex0, ey], [ex1]] = EARS.at
+  const t = EARS.thickness
+  return [
+    dimension('ear holes', [ex0, ey, t], [ex1, ey, t], [0, EARS.radius + 3, 0]),
+    dimension('ears from rear', [ex1, 0, t], [ex1, ey, t], [EARS.radius + 3, 0, 0]),
+    dimension('motor axis', [BODY_X, Y0, 0], [BODY_X, Y0, AXIS_Z], [3, 0, 0]),
+    dimension('length', [-BODY_X, Y0, BODY_TOP], [-BODY_X, Y1, BODY_TOP], [-3, 0, 0]),
+    dimension('width', [-BODY_X, Y0, BODY_TOP], [BODY_X, Y0, BODY_TOP], [0, -3, 0]),
+    dimension('height', [-BODY_X, Y0, 0], [-BODY_X, Y0, BODY_TOP], [-3, -3, 0]),
+    diameter('ear hole', [ex0, ey, EARS.seat], 2 * clearanceRadius(EARS.size)),
+    diameter('counterbore', [ex1, ey, t], 2 * counterboreRadius(EARS.size)),
+    diameter('motor', [0, Y0, AXIS_Z], 2 * CAVITY_R),
+  ]
+}
+
 // The hardware it holds, in place (the viewer's ghosts, the assemblies).
 const held = () => place(motor.main(), (s) => s.translate(...MOTOR_MOUNT.motor.at))
 
-module.exports = { main, held, MOTOR_MOUNT }
+module.exports = { main, held, dimensions, MOTOR_MOUNT }

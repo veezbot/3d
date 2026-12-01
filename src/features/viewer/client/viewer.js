@@ -1,17 +1,20 @@
 // VeezBot - veezbot.com
 // The viewer's 3D stage, imperative three.js behind the React page: the shared scene, orbit controls, grid, the shown
-// model, its ghost hardware and the measure tool.
+// model, its ghost hardware, its dimensions and the measure tool, their labels in one HTML layer over the canvas.
 
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js'
 import { createStage, disposeModel, fitView, loadModel } from './scene.js'
+import { createDimensions } from './dimensions.js'
 import { createMeasure } from './measure.js'
 
 const BACKGROUND = 0x060b14
 
 /**
  * @param {HTMLElement} container the element the canvas fills
- * @param {{ onChange?: (state: { wireframe: boolean, grid: boolean, ghosts: boolean, measuring: boolean }) => void }} [options]
+ * @param {{ onChange?: (state: { wireframe: boolean, grid: boolean, ghosts: boolean, dimensions: boolean,
+ *   dimensionsThrough: boolean, measuring: boolean }) => void }} [options]
  *   onChange: after every toggle
  */
 export const createViewer = (container, { onChange = () => {} } = {}) => {
@@ -25,19 +28,26 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
 
   const grid = new THREE.GridHelper(200, 200, 0x1d3b55, 0x10243a) // 1 mm cells
   grid.rotation.x = Math.PI / 2
+  grid.material.depthWrite = false // else a dimension lying on the floor comes out dotted (z-fighting)
   scene.add(grid)
 
-  const measure = createMeasure({ scene, camera, canvas: renderer.domElement, stage: container })
+  const labels = new CSS2DRenderer()
+  labels.domElement.className = 'labels'
+  container.append(labels.domElement)
+
+  const dimensions = createDimensions({ scene })
+  const measure = createMeasure({ scene, camera, canvas: renderer.domElement })
 
   let model = null
   let wireframe = false
   let ghosts = true
-  const state = () => ({ wireframe, grid: grid.visible, ghosts, measuring: measure.enabled })
+  const state = () => ({ wireframe, grid: grid.visible, ghosts, dimensions: dimensions.visible,
+    dimensionsThrough: dimensions.through, measuring: measure.enabled })
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = container
     renderer.setSize(w, h)
-    measure.setSize(w, h)
+    labels.setSize(w, h)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
   }
@@ -48,11 +58,11 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
   renderer.setAnimationLoop(() => {
     controls.update()
     renderer.render(scene, camera)
-    measure.render()
+    labels.render(scene, camera)
   })
 
   const fit = () => {
-    if (model) controls.target.copy(fitView(camera, model))
+    if (model) controls.target.copy(fitView(camera, [model, dimensions.object]))
   }
 
   return {
@@ -67,9 +77,10 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
       model = next
       scene.add(model)
       measure.setModel(model, model.userData.circles, { keep: keepView })
-      if (!keepView) fit()
       const box = new THREE.Box3()
       model.traverse((o) => { if (o.isMesh && !o.userData.ghost) box.expandByObject(o) })
+      dimensions.setModel(model.userData.dimensions ?? [], box)
+      if (!keepView) fit()
       return box.getSize(new THREE.Vector3())
     },
     fit,
@@ -87,6 +98,14 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
       for (const o of model?.userData.ghosts ?? []) o.visible = ghosts
       onChange(state())
     },
+    toggleDimensions() {
+      dimensions.toggle()
+      onChange(state())
+    },
+    toggleDimensionsThrough() {
+      dimensions.toggleThrough()
+      onChange(state())
+    },
     toggleMeasure() {
       measure.toggle()
       onChange(state())
@@ -99,6 +118,8 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
       controls.dispose()
       if (model) disposeModel(model)
       measure.dispose()
+      dimensions.dispose()
+      labels.domElement.remove()
       renderer.dispose()
       renderer.domElement.remove()
     },

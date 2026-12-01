@@ -66,21 +66,23 @@ export const disposeModel = (model) =>
     o.material?.dispose()
   })
 
-const vertices = (model) => {
+const vertices = (objects) => {
   const points = []
-  model.updateMatrixWorld()
-  model.traverseVisible((o) => {
-    const position = o.geometry?.attributes.position
-    for (let i = 0; position && i < position.count; i++) points.push(new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld))
-  })
+  for (const object of [].concat(objects)) {
+    object.updateMatrixWorld()
+    object.traverseVisible((o) => {
+      const position = o.geometry?.attributes.position
+      for (let i = 0; position && i < position.count; i++) points.push(new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld))
+    })
+  }
   return points
 }
 
-// Three-quarter view framing the model's vertices; margin: share of the frame left on each side. A closed form
+// Three-quarter view framing the visible vertices of the objects (a model, what is drawn over it); margin: share of the frame left on each side. A closed form
 // (bounding sphere, box) leaves the model small and off-center under perspective: re-aim and re-scale a few passes
 // from what the camera actually sees. Returns the point to orbit around.
-export const fitView = (camera, model, { margin = 0.04, passes = 4 } = {}) => {
-  const points = vertices(model)
+export const fitView = (camera, objects, { margin = 0.04, passes = 4 } = {}) => {
+  const points = vertices(objects)
   const box = new THREE.Box3().setFromPoints(points)
   const target = box.getCenter(new THREE.Vector3())
   const tanV = Math.tan((camera.fov * Math.PI) / 360)

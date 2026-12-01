@@ -53,6 +53,6 @@ sketches extruded or revolved, parts built on the hardware they hold. Units are 
 pnpm install
 pnpm build          # every model -> public/models/ (GLB), images/, stl/ and the tables above
 pnpm build camera-ir-175   # a single model
-pnpm dev            # live viewer on http://localhost:4312, reloads on every code change; M: measure (snaps to hole centers), H: held hardware see-through
+pnpm dev            # live viewer on http://localhost:4312, reloads on every code change; M: measure (snaps to hole centers), H: held hardware see-through, D: dimensions, T: through the part
 pnpm build:site     # the viewer site (reads public/models/), then: pnpm start
 ```

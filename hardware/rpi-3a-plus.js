@@ -1,7 +1,7 @@
 // VeezBot - veezbot.com
 // Raspberry Pi 3 Model A+. Positions from the official mechanical drawing.
 
-const { raspberryPi, mounting } = require('../lib/raspberry-pi')
+const { boardDimensions, raspberryPi, mounting } = require('../lib/raspberry-pi')
 
 const BOARD = {
   size: [65, 56],
@@ -21,5 +21,6 @@ const BOARD = {
 const RPI_3A_PLUS = mounting(BOARD)
 
 const main = () => raspberryPi(BOARD)
+const dimensions = () => boardDimensions(BOARD)
 
-module.exports = { main, RPI_3A_PLUS }
+module.exports = { main, dimensions, RPI_3A_PLUS }
