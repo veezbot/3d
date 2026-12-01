@@ -60,13 +60,16 @@ export const evaluate = async (model, { fresh = false } = {}) => {
   }
   const { ready, bodies, place } = require(join(root, 'lib/occ.js'))
   await ready()
-  return onFloor(bodies(require(join(root, model.source)).main()), place)
+  const { main, held } = require(join(root, model.source))
+  // A part's held hardware (its optional held()) comes along as ghosts: drawn see-through, never printed.
+  const ghosts = held ? bodies(held()).map((b) => ({ ...b, ghost: true })) : []
+  return onFloor([...bodies(main()), ...ghosts], place)
 }
 
 // Shown and exported resting on the floor (z = 0, the viewer's grid), nothing through it. The model's own frame stays
 // what the parts reference (a motor axis, a bearing face), so the lift happens here, not in the model.
 const onFloor = (list, place) => {
-  const bottom = Math.min(...list.map(({ shape }) => shape.boundingBox.bounds[0][2]))
+  const bottom = Math.min(...list.filter((b) => !b.ghost).map(({ shape }) => shape.boundingBox.bounds[0][2]))
   return Math.abs(bottom) < 1e-9 ? list : place(list, (shape) => shape.translateZ(-bottom))
 }
 
@@ -75,7 +78,7 @@ const pad4 = (buffer, fill) => Buffer.concat([buffer, Buffer.alloc((4 - (buffer.
 
 // Binary glTF (GLB) of the bodies, what the viewer loads and the PNG renders draw: one mesh per body (indexed
 // positions, no normals: the viewer creases them, smaller file), one PBR material per lib/materials.js name, and the
-// body's exact circular edges (center, radius) in the mesh's extras, what the measure tool snaps to.
+// body's exact circular edges (center, radius) in the mesh's extras, what the measure tool snaps to, and its ghost flag.
 // Materials read here, never at startup: evaluate({ fresh }) reloads lib/, a material added since would be missing
 // from a copy held by the caller.
 export const toGlb = (bodies) => {
@@ -94,7 +97,7 @@ export const toGlb = (bodies) => {
     return json.bufferViews.length - 1
   }
   const materialIndex = new Map()
-  for (const { shape, material = DEFAULT_MATERIAL } of bodies) {
+  for (const { shape, material = DEFAULT_MATERIAL, ghost = false } of bodies) {
     const m = MATERIALS[material]
     if (!m) throw new Error(`Unknown material "${material}"`)
     if (!materialIndex.has(material)) {
@@ -113,7 +116,7 @@ export const toGlb = (bodies) => {
     json.accessors.push({ bufferView: view(Uint32Array.from(triangles), 34963), componentType: 5125, count: triangles.length, type: 'SCALAR' })
     json.meshes.push({
       primitives: [{ attributes: { POSITION: json.accessors.length - 2 }, indices: json.accessors.length - 1, material: materialIndex.get(material) }],
-      extras: { circles: circles(shape).map((c) => ({ center: c.center.map(round), radius: round(c.radius) })) },
+      extras: { circles: circles(shape).map((c) => ({ center: c.center.map(round), radius: round(c.radius) })), ...(ghost && { ghost }) },
     })
     json.nodes.push({ mesh: json.meshes.length - 1 })
     json.scenes[0].nodes.push(json.nodes.length - 1)
@@ -134,10 +137,10 @@ export const toGlb = (bodies) => {
   return Buffer.concat([header, ...chunk(head, 0x4e4f534a), ...chunk(bin, 0x004e4942)])
 }
 
-// Binary STL of the bodies (all in one file), from the same triangles as the viewer.
+// Binary STL of the bodies (all in one file, ghosts left out), from the same triangles as the viewer.
 export const toStl = (bodies) => {
   const { triangles } = require(join(root, 'lib/occ.js'))
-  const all = bodies.map(({ shape }) => triangles(shape))
+  const all = bodies.filter((b) => !b.ghost).map(({ shape }) => triangles(shape))
   const count = all.reduce((n, t) => n + t.length / 9, 0)
   const out = Buffer.alloc(84 + 50 * count)
   out.writeUInt32LE(count, 80)

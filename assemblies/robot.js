@@ -12,7 +12,6 @@ const hardware = (name) => require(`../hardware/${name}`)
 
 const { MOTOR_MOUNT } = parts('motor-mount')
 const { EXTENSION_CAMERA } = parts('extension-camera')
-const { CAMERA_MOUNT } = parts('camera-mount')
 const { CAMERA_U } = parts('camera-u')
 const { SERVO_SG90 } = hardware('servo-sg90')
 const { WHEEL_28 } = hardware('wheel-28')
@@ -36,14 +35,14 @@ const drive = (built, { at: [x, y], facing }) => {
   const shaftY = MOTOR_MOUNT.length + WHEEL_GAP
   const local = [
     copy(built.mount),
-    moved(copy(built.motor), mv(...MOTOR_MOUNT.motor.at)),
+    copy(built.motor),
     moved(copy(built.wheel), rz(180), rx(-90), mv(0, shaftY, MOTOR_MOUNT.motor.at[2])), // bore flat on the shaft's
   ]
   return moved(local, facing < 0 ? rx(180) : ry(180), mv(x, y, 0))
 }
 
 const bottomDeck = () => {
-  const built = { mount: parts('motor-mount').main(), motor: hardware('n20-motor').main(), wheel: hardware('wheel-28').main() }
+  const built = { mount: parts('motor-mount').main(), motor: parts('motor-mount').held(), wheel: hardware('wheel-28').main() }
   const driver = hardware('l298n-mini').main()
   return [
     parts('plate-bottom').main(),
@@ -72,8 +71,7 @@ const piDeck = () => {
 const camera = () => {
   const group = [
     parts('camera-mount').main(),
-    place(hardware('servo-sg90').main({ hornSides: 1 }), CAMERA_MOUNT.placeServo),
-    place(hardware('camera-ir-175').main(), CAMERA_MOUNT.placeCamera),
+    parts('camera-mount').held(),
     parts('camera-u').main(),
   ]
   const servoZ = -(SERVO_SG90.ears.z + SERVO_SG90.ears.thickness)
@@ -84,7 +82,7 @@ const camera = () => {
 
 const front = () => [
   parts('extension-camera').main(),
-  place(hardware('servo-sg90').main(), EXTENSION_CAMERA.placeServo),
+  parts('extension-camera').held(),
   camera(),
 ]
 

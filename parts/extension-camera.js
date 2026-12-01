@@ -3,13 +3,15 @@
 // the front and hangs by its ears under the extension. Units: mm.
 // Frame: lib/chassis.js, its bottom face at z = 0 (it sits on the top plate).
 
-const { body } = require('../lib/occ')
+const { body, place } = require('../lib/occ')
 const { CHASSIS } = require('../lib/chassis')
 const { clearanceHoles } = require('../lib/fasteners')
 const { PRINT_CLEARANCE: C } = require('../lib/print')
 const { rect, union } = require('../lib/shapes')
-const { SERVO_SG90 } = require('../hardware/servo-sg90')
+const servo = require('../hardware/servo-sg90')
 const { extension, outline } = require('./extension-base')
+
+const { SERVO_SG90 } = servo
 
 const [LENGTH, DEPTH] = SERVO_SG90.body
 const EAR_INSET = SERVO_SG90.ears.holeInset
@@ -35,6 +37,9 @@ const main = () => [body(extension(union([outline(), rect(C_MIN, C_MAX)]), [
 const placeServo = (shape) =>
   shape.rotate(90, [0, 0, 0], [0, 0, 1]).translate(BACK_X, Y0, -(SERVO_SG90.ears.z + SERVO_SG90.ears.thickness))
 
+// The hardware it holds, in place (the viewer's ghosts, the assemblies).
+const held = () => place(servo.main(), placeServo)
+
 const EXTENSION_CAMERA = { panAxis: AXIS, placeServo }
 
-module.exports = { main, EXTENSION_CAMERA }
+module.exports = { main, held, EXTENSION_CAMERA }

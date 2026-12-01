@@ -95,11 +95,16 @@ export const createMeasure = ({ scene, camera, canvas, stage }) => {
       return v.z > 1 ? Infinity : mouse.distanceTo(new THREE.Vector2(((v.x + 1) / 2) * rect.width, ((1 - v.y) / 2) * rect.height))
     }
     raycaster.setFromCamera(ndc, camera)
-    const [hit] = raycaster.intersectObject(model, true)
-    // A circle hidden behind the surface under the pointer (the far end of a hole) is not the one looked at.
-    const seen = (c) => !hit || c.center.distanceTo(camera.position) <= hit.distance + c.radius + 0.01
+    // The raycaster ignores visibility: hidden ghosts filtered here.
+    const hits = raycaster.intersectObject(model, true).filter((h) => h.object.visible)
+    const [hit] = hits
+    // A circle hidden behind the surface under the pointer (the far end of a hole) is not the one looked at; a ghost
+    // is see-through, it hides nothing.
+    const wall = hits.find((h) => !h.object.userData.ghost)
+    const seen = (c) => !wall || c.center.distanceTo(camera.position) <= wall.distance + c.radius + 0.01
     let best = null
     for (const circle of circles) {
+      if (!circle.mesh.visible) continue
       const px = pixels(circle.center)
       if (px <= SNAP_CIRCLE_PX && seen(circle) && (!best || px < best.px)) best = { px, point: circle.center.clone(), circle }
     }
@@ -168,7 +173,7 @@ export const createMeasure = ({ scene, camera, canvas, stage }) => {
     // keep: a reload after a code change keeps the measures (the same points, to compare with the new geometry).
     setModel(object, list, { keep = false } = {}) {
       model = object
-      circles = list.map((c) => ({ center: new THREE.Vector3(...c.center), radius: c.radius }))
+      circles = list.map((c) => ({ center: new THREE.Vector3(...c.center), radius: c.radius, mesh: c.mesh }))
       start = null
       if (!keep) clearDone()
       refreshLive(null)

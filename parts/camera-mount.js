@@ -8,13 +8,14 @@
 // - ear screws: at the 2.5 mm circles found on the placed servo, one side-view sketch of circles extruded;
 // - pivot: coaxial with the shaft found on the placed servo.
 
-const { body, circles, log, silhouette } = require('../lib/occ')
+const { body, circles, log, place, silhouette } = require('../lib/occ')
 const { clearanceRadius, tapRadius } = require('../lib/fasteners')
 const { PRINT_CLEARANCE: C } = require('../lib/print')
 const { chamferedBox, circle, extrudeX, extrudeZ, union } = require('../lib/shapes')
-const { CAMERA_IR_175 } = require('../hardware/camera-ir-175')
+const camera = require('../hardware/camera-ir-175')
 const servo = require('../hardware/servo-sg90')
 
+const { CAMERA_IR_175 } = camera
 const { SERVO_SG90 } = servo
 const FLOOR = 1
 const MARGIN = 0.9 // around the camera board
@@ -77,6 +78,9 @@ const main = () => {
   return [body(tools.reduce((part, tool) => part.cut(tool), chamferedBox([X0, Y0, 0], [X1, Y1, TOP], CHAMFER)))]
 }
 
+// The hardware it holds, in place (the viewer's ghosts, the assemblies).
+const held = () => [place(servo.main({ hornSides: 1 }), placeServo), place(camera.main(), placeCamera)]
+
 const CAMERA_MOUNT = {
   span: [X0, X1], // along the tilt axis
   tiltHornArm: SERVO_SG90.horn.arm.z.map((z) => SERVO_X - z).sort((a, b) => a - b), // x range of the servo's horn arm
@@ -86,4 +90,4 @@ const CAMERA_MOUNT = {
   placeCamera,
 }
 
-module.exports = { main, CAMERA_MOUNT }
+module.exports = { main, held, CAMERA_MOUNT }

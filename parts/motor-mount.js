@@ -5,11 +5,13 @@
 // Sketch-first: block (chamfered octagon) and ears (with their holes) are top-view drawings; the cavity is front-view
 // (x, z) D profiles extruded along y, the counterbores' bite in the wall the one other cut.
 
-const { body } = require('../lib/occ')
+const { body, place } = require('../lib/occ')
 const { clearanceRadius, counterboreRadius, SIZES } = require('../lib/fasteners')
 const { PRINT_CLEARANCE: C } = require('../lib/print')
 const { chamferedBox, circle, extrudeY, extrudeZ, minus, rect, roundedRect, union } = require('../lib/shapes')
-const { N20_MOTOR } = require('../hardware/n20-motor')
+const motor = require('../hardware/n20-motor')
+
+const { N20_MOTOR } = motor
 
 const WALL = 1.4
 const END_WALL = 0.85
@@ -70,4 +72,7 @@ const MOTOR_MOUNT = {
   length: Y1, // shaft-side face
 }
 
-module.exports = { main, MOTOR_MOUNT }
+// The hardware it holds, in place (the viewer's ghosts, the assemblies).
+const held = () => place(motor.main(), (s) => s.translate(...MOTOR_MOUNT.motor.at))
+
+module.exports = { main, held, MOTOR_MOUNT }

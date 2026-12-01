@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const CREASE_ANGLE = (35 * Math.PI) / 180 // smooth curves, sharp edges
+const GHOST_OPACITY = 0.3
 const VIEW_DIR = new THREE.Vector3(1, -1.4, 1.1).normalize() // from the object towards the eye: front-right, above
 
 // The models are Z-up.
@@ -32,19 +33,30 @@ export const createStage = ({ transparent = false } = {}) => {
 }
 
 // A GLB of scripts/models.mjs toGlb (ArrayBuffer) -> the model's group. The GLB holds no normals (smaller): creased
-// here. userData.circles: every body's exact circular edges (center, radius), for the measure tool.
-export const loadModel = async (glb, { wireframe = false } = {}) => {
+// here. userData.circles: every body's exact circular edges (center, radius, its mesh), for the measure tool.
+// userData.ghosts: the meshes of the hardware a part holds, see-through (ghosts: false hides them, the PNGs).
+export const loadModel = async (glb, { wireframe = false, ghosts: showGhosts = true } = {}) => {
   const { scene: group } = await new GLTFLoader().parseAsync(glb, '')
   const circles = []
+  const ghosts = []
   group.traverse((o) => {
     if (!o.isMesh) return
     o.geometry = toCreasedNormals(o.geometry, CREASE_ANGLE)
     o.material.flatShading = false // the loader's choice for a mesh without normals
     o.material.wireframe = wireframe
+    if (o.userData.ghost) {
+      // X-ray, drawn over the part (no depth test): hardware inside a wall is what the view is for. Lit by its own
+      // color, else dark plastics vanish on the background.
+      Object.assign(o.material, { transparent: true, opacity: GHOST_OPACITY, depthTest: false, depthWrite: false })
+      o.material.emissive.copy(o.material.color).multiplyScalar(0.6).addScalar(0.15)
+      o.renderOrder = 1
+      o.visible = showGhosts
+      ghosts.push(o)
+    }
     o.material.needsUpdate = true
-    circles.push(...(o.userData.circles ?? []))
+    circles.push(...(o.userData.circles ?? []).map((c) => ({ ...c, mesh: o })))
   })
-  group.userData.circles = circles
+  Object.assign(group.userData, { circles, ghosts })
   return group
 }
 
@@ -57,7 +69,7 @@ export const disposeModel = (model) =>
 const vertices = (model) => {
   const points = []
   model.updateMatrixWorld()
-  model.traverse((o) => {
+  model.traverseVisible((o) => {
     const position = o.geometry?.attributes.position
     for (let i = 0; position && i < position.count; i++) points.push(new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld))
   })

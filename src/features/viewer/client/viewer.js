@@ -1,6 +1,6 @@
 // VeezBot - veezbot.com
 // The viewer's 3D stage, imperative three.js behind the React page: the shared scene, orbit controls, grid, the shown
-// model and the measure tool.
+// model, its ghost hardware and the measure tool.
 
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -11,7 +11,7 @@ const BACKGROUND = 0x060b14
 
 /**
  * @param {HTMLElement} container the element the canvas fills
- * @param {{ onChange?: (state: { wireframe: boolean, grid: boolean, measuring: boolean }) => void }} [options]
+ * @param {{ onChange?: (state: { wireframe: boolean, grid: boolean, ghosts: boolean, measuring: boolean }) => void }} [options]
  *   onChange: after every toggle
  */
 export const createViewer = (container, { onChange = () => {} } = {}) => {
@@ -31,7 +31,8 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
 
   let model = null
   let wireframe = false
-  const state = () => ({ wireframe, grid: grid.visible, measuring: measure.enabled })
+  let ghosts = true
+  const state = () => ({ wireframe, grid: grid.visible, ghosts, measuring: measure.enabled })
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = container
@@ -56,9 +57,9 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
 
   return {
     // glb: ArrayBuffer of a model. keepView: a reload after a code change keeps the camera and the measures.
-    // Returns the model's size (mm) for the status line.
+    // Returns the model's size (mm, ghosts left out) for the status line.
     async show(glb, { keepView = false } = {}) {
-      const next = await loadModel(glb, { wireframe })
+      const next = await loadModel(glb, { wireframe, ghosts })
       if (model) {
         scene.remove(model)
         disposeModel(model)
@@ -67,7 +68,9 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
       scene.add(model)
       measure.setModel(model, model.userData.circles, { keep: keepView })
       if (!keepView) fit()
-      return new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3())
+      const box = new THREE.Box3()
+      model.traverse((o) => { if (o.isMesh && !o.userData.ghost) box.expandByObject(o) })
+      return box.getSize(new THREE.Vector3())
     },
     fit,
     toggleWireframe() {
@@ -77,6 +80,11 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
     },
     toggleGrid() {
       grid.visible = !grid.visible
+      onChange(state())
+    },
+    toggleGhosts() {
+      ghosts = !ghosts
+      for (const o of model?.userData.ghosts ?? []) o.visible = ghosts
       onChange(state())
     },
     toggleMeasure() {
