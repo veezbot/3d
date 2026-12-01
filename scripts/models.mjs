@@ -74,12 +74,14 @@ const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) **
 const pad4 = (buffer, fill) => Buffer.concat([buffer, Buffer.alloc((4 - (buffer.length % 4)) % 4, fill)])
 
 // Binary glTF (GLB) of the bodies, what the viewer loads and the PNG renders draw: one mesh per body (indexed
-// positions, no normals: the viewer creases them, smaller file), one PBR material per lib/materials.js name.
+// positions, no normals: the viewer creases them, smaller file), one PBR material per lib/materials.js name, and the
+// body's exact circular edges (center, radius) in the mesh's extras, what the measure tool snaps to.
 // Materials read here, never at startup: evaluate({ fresh }) reloads lib/, a material added since would be missing
 // from a copy held by the caller.
 export const toGlb = (bodies) => {
   const { MATERIALS, DEFAULT_MATERIAL } = require(join(root, 'lib/materials.js'))
-  const { mesh } = require(join(root, 'lib/occ.js'))
+  const { mesh, circles } = require(join(root, 'lib/occ.js'))
+  const round = (v) => Math.round(v * 1e4) / 1e4
   const chunks = []
   let offset = 0
   const json = { asset: { version: '2.0', generator: 'VeezBot 3D' }, scene: 0, scenes: [{ nodes: [] }], nodes: [], meshes: [],
@@ -111,6 +113,7 @@ export const toGlb = (bodies) => {
     json.accessors.push({ bufferView: view(Uint32Array.from(triangles), 34963), componentType: 5125, count: triangles.length, type: 'SCALAR' })
     json.meshes.push({
       primitives: [{ attributes: { POSITION: json.accessors.length - 2 }, indices: json.accessors.length - 1, material: materialIndex.get(material) }],
+      extras: { circles: circles(shape).map((c) => ({ center: c.center.map(round), radius: round(c.radius) })) },
     })
     json.nodes.push({ mesh: json.meshes.length - 1 })
     json.scenes[0].nodes.push(json.nodes.length - 1)

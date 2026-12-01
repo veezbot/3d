@@ -3,7 +3,7 @@
 3D models of the robot, made with [replicad](https://replicad.xyz) (the OpenCascade CAD kernel in JavaScript):
 sketches extruded or revolved, parts built on the hardware they hold. Units are millimeters.
 
-**View them in 3D at [3d.veezbot.com](https://3d.veezbot.com).**
+**View them in 3D, and measure them, at [3d.veezbot.com](https://3d.veezbot.com).**
 
 - `parts/`: printed parts. Ready to print STL in `stl/`.
 - `hardware/`: bought parts (electronics, servos, fasteners), modeled to design and render around them.
@@ -53,6 +53,6 @@ sketches extruded or revolved, parts built on the hardware they hold. Units are 
 pnpm install
 pnpm build          # every model -> public/models/ (GLB), images/, stl/ and the tables above
 pnpm build camera-ir-175   # a single model
-pnpm dev            # live viewer on http://localhost:4312, reloads on every code change
+pnpm dev            # live viewer on http://localhost:4312, reloads on every code change; M: measure (snaps to hole centers)
 pnpm build:site     # the viewer site (reads public/models/), then: pnpm start
 ```

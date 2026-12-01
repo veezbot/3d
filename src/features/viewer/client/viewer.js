@@ -1,16 +1,17 @@
 // VeezBot - veezbot.com
-// The viewer's 3D stage, imperative three.js behind the React page: the shared scene, orbit controls, grid and the
-// shown model.
+// The viewer's 3D stage, imperative three.js behind the React page: the shared scene, orbit controls, grid, the shown
+// model and the measure tool.
 
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createStage, disposeModel, fitView, loadModel } from './scene.js'
+import { createMeasure } from './measure.js'
 
 const BACKGROUND = 0x060b14
 
 /**
  * @param {HTMLElement} container the element the canvas fills
- * @param {{ onChange?: (state: { wireframe: boolean, grid: boolean }) => void }} [options]
+ * @param {{ onChange?: (state: { wireframe: boolean, grid: boolean, measuring: boolean }) => void }} [options]
  *   onChange: after every toggle
  */
 export const createViewer = (container, { onChange = () => {} } = {}) => {
@@ -26,13 +27,16 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
   grid.rotation.x = Math.PI / 2
   scene.add(grid)
 
+  const measure = createMeasure({ scene, camera, canvas: renderer.domElement, stage: container })
+
   let model = null
   let wireframe = false
-  const state = () => ({ wireframe, grid: grid.visible })
+  const state = () => ({ wireframe, grid: grid.visible, measuring: measure.enabled })
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = container
     renderer.setSize(w, h)
+    measure.setSize(w, h)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
   }
@@ -43,6 +47,7 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
   renderer.setAnimationLoop(() => {
     controls.update()
     renderer.render(scene, camera)
+    measure.render()
   })
 
   const fit = () => {
@@ -50,7 +55,7 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
   }
 
   return {
-    // glb: ArrayBuffer of a model. keepView: a reload after a code change keeps the camera.
+    // glb: ArrayBuffer of a model. keepView: a reload after a code change keeps the camera and the measures.
     // Returns the model's size (mm) for the status line.
     async show(glb, { keepView = false } = {}) {
       const next = await loadModel(glb, { wireframe })
@@ -60,6 +65,7 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
       }
       model = next
       scene.add(model)
+      measure.setModel(model, model.userData.circles, { keep: keepView })
       if (!keepView) fit()
       return new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3())
     },
@@ -73,12 +79,18 @@ export const createViewer = (container, { onChange = () => {} } = {}) => {
       grid.visible = !grid.visible
       onChange(state())
     },
+    toggleMeasure() {
+      measure.toggle()
+      onChange(state())
+    },
+    clearMeasures: () => measure.clear(),
     state,
     dispose() {
       observer.disconnect()
       renderer.setAnimationLoop(null)
       controls.dispose()
       if (model) disposeModel(model)
+      measure.dispose()
       renderer.dispose()
       renderer.domElement.remove()
     },

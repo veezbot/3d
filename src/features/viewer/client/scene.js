@@ -32,16 +32,19 @@ export const createStage = ({ transparent = false } = {}) => {
 }
 
 // A GLB of scripts/models.mjs toGlb (ArrayBuffer) -> the model's group. The GLB holds no normals (smaller): creased
-// here.
+// here. userData.circles: every body's exact circular edges (center, radius), for the measure tool.
 export const loadModel = async (glb, { wireframe = false } = {}) => {
   const { scene: group } = await new GLTFLoader().parseAsync(glb, '')
+  const circles = []
   group.traverse((o) => {
     if (!o.isMesh) return
     o.geometry = toCreasedNormals(o.geometry, CREASE_ANGLE)
     o.material.flatShading = false // the loader's choice for a mesh without normals
     o.material.wireframe = wireframe
     o.material.needsUpdate = true
+    circles.push(...(o.userData.circles ?? []))
   })
+  group.userData.circles = circles
   return group
 }
 

@@ -35,7 +35,7 @@ parts, the bought hardware around them, assemblies. Units: mm. Public, MIT.
 - Viewer: `porlocal run viewer` (`pnpm dev`, Vite + TanStack Start). Dev: `scripts/vite-models.mjs` answers
   `/models/index.json` and `/models/<id>.glb` evaluated live in Node (`scripts/models.mjs`, shared with the build) and
   signals every `.js` change under the model folders or `lib/`; the built site serves the same paths from
-  `public/models/`, nothing evaluated. The page only draws GLBs (`toGlb`: bodies, materials).
+  `public/models/`, nothing evaluated. The page only draws GLBs (`toGlb`: bodies, materials, circles for the measure tool).
 - Site deploy (prd, `3d.veezbot.com`): `Dockerfile` here, its config in the private `workspace` repo. No module of
   `src/my-stack/` is imported: the kit copies are local (public repo), a clone must build without them.
 - `pnpm build [name...]` writes `public/models/<folder>/<name>.glb` + `index.json`, `images/<folder>/<name>.png` and
