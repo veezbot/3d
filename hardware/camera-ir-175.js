@@ -3,7 +3,7 @@
 // Frame: plate min corner at the origin, lens along +z.
 // Sketch-first: plate and block are top-view drawings extruded, the lens barrel and the dome revolved profiles.
 
-const { body, replicad } = require('../lib/occ')
+const { body, diameter, dimension, replicad } = require('../lib/occ')
 const { circle, extrudeZ, minus, polygon, rect, revolveZ, roundedRect, union } = require('../lib/shapes')
 
 // BASE PLATE
@@ -85,6 +85,22 @@ const main = () => {
   return [body(m.plate, 'pcb'), body(m.body, 'blackPlastic'), body(m.lens, 'glass')]
 }
 
+// Datasheet: plate and its holes, the lens' widest ring, the overall height.
+const dimensions = () => {
+  const [[x0, yTop], [, yBottom], [x1]] = HOLES
+  const ringZ = BARREL_Z + CYLINDERS.slice(0, 3).reduce((z, [, h]) => z + h, 0)
+  return [
+    dimension('plate', [0, 0, 0], [PLATE_L, 0, 0], [0, -4, 0]),
+    dimension('plate', [PLATE_L, 0, 0], [PLATE_L, PLATE_H, 0], [4, 0, 0]),
+    dimension('holes', [x0, yTop, PLATE_E], [x1, yTop, PLATE_E], [0, 3, 0]),
+    dimension('holes', [x0, yBottom, PLATE_E], [x0, yTop, PLATE_E], [-4, 0, 0]),
+    dimension('hole inset', [0, yTop, PLATE_E], [x0, yTop, PLATE_E], [0, 6, 0]),
+    diameter('hole', [x1, yBottom, PLATE_E], HOLE_DIAM),
+    diameter('lens', [CENTER[0], CENTER[1], ringZ], CYLINDERS[2][0]),
+    dimension('height', [PLATE_L, 0, 0], [PLATE_L, 0, DOME_Z + DOME_H], [4, -4, 0]),
+  ]
+}
+
 // What a printed part needs to hold the camera.
 const CAMERA_IR_175 = {
   size: [PLATE_L, PLATE_H],
@@ -92,4 +108,4 @@ const CAMERA_IR_175 = {
   holes: { size: HOLE_SIZE, diameter: HOLE_DIAM, at: HOLES },
 }
 
-module.exports = { main, model, CAMERA_IR_175 }
+module.exports = { main, model, dimensions, CAMERA_IR_175 }

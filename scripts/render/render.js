@@ -12,7 +12,7 @@ camera.aspect = WIDTH / HEIGHT
 document.body.append(renderer.domElement)
 
 window.renderModel = async (base64) => {
-  const model = await loadModel(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)).buffer)
+  const model = await loadModel(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)).buffer, { ghosts: false })
   scene.add(model)
   fitView(camera, model)
   renderer.render(scene, camera)

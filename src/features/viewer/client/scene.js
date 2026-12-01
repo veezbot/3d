@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const CREASE_ANGLE = (35 * Math.PI) / 180 // smooth curves, sharp edges
+const GHOST_OPACITY = 0.3
 const VIEW_DIR = new THREE.Vector3(1, -1.4, 1.1).normalize() // from the object towards the eye: front-right, above
 
 // The models are Z-up.
@@ -32,16 +33,30 @@ export const createStage = ({ transparent = false } = {}) => {
 }
 
 // A GLB of scripts/models.mjs toGlb (ArrayBuffer) -> the model's group. The GLB holds no normals (smaller): creased
-// here.
-export const loadModel = async (glb, { wireframe = false } = {}) => {
+// here. userData.circles: every body's exact circular edges (center, radius, its mesh), for the measure tool.
+// userData.ghosts: the meshes of the hardware a part holds, see-through (ghosts: false hides them, the PNGs).
+export const loadModel = async (glb, { wireframe = false, ghosts: showGhosts = true } = {}) => {
   const { scene: group } = await new GLTFLoader().parseAsync(glb, '')
+  const circles = []
+  const ghosts = []
   group.traverse((o) => {
     if (!o.isMesh) return
     o.geometry = toCreasedNormals(o.geometry, CREASE_ANGLE)
     o.material.flatShading = false // the loader's choice for a mesh without normals
     o.material.wireframe = wireframe
+    if (o.userData.ghost) {
+      // X-ray, drawn over the part (no depth test): hardware inside a wall is what the view is for. Lit by its own
+      // color, else dark plastics vanish on the background.
+      Object.assign(o.material, { transparent: true, opacity: GHOST_OPACITY, depthTest: false, depthWrite: false })
+      o.material.emissive.copy(o.material.color).multiplyScalar(0.6).addScalar(0.15)
+      o.renderOrder = 1
+      o.visible = showGhosts
+      ghosts.push(o)
+    }
     o.material.needsUpdate = true
+    circles.push(...(o.userData.circles ?? []).map((c) => ({ ...c, mesh: o })))
   })
+  Object.assign(group.userData, { circles, ghosts })
   return group
 }
 
@@ -51,21 +66,23 @@ export const disposeModel = (model) =>
     o.material?.dispose()
   })
 
-const vertices = (model) => {
+const vertices = (objects) => {
   const points = []
-  model.updateMatrixWorld()
-  model.traverse((o) => {
-    const position = o.geometry?.attributes.position
-    for (let i = 0; position && i < position.count; i++) points.push(new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld))
-  })
+  for (const object of [].concat(objects)) {
+    object.updateMatrixWorld()
+    object.traverseVisible((o) => {
+      const position = o.geometry?.attributes.position
+      for (let i = 0; position && i < position.count; i++) points.push(new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld))
+    })
+  }
   return points
 }
 
-// Three-quarter view framing the model's vertices; margin: share of the frame left on each side. A closed form
+// Three-quarter view framing the visible vertices of the objects (a model, what is drawn over it); margin: share of the frame left on each side. A closed form
 // (bounding sphere, box) leaves the model small and off-center under perspective: re-aim and re-scale a few passes
 // from what the camera actually sees. Returns the point to orbit around.
-export const fitView = (camera, model, { margin = 0.04, passes = 4 } = {}) => {
-  const points = vertices(model)
+export const fitView = (camera, objects, { margin = 0.04, passes = 4 } = {}) => {
+  const points = vertices(objects)
   const box = new THREE.Box3().setFromPoints(points)
   const target = box.getCenter(new THREE.Vector3())
   const tanV = Math.tan((camera.fov * Math.PI) / 360)

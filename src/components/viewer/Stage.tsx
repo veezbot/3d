@@ -1,6 +1,6 @@
 // VeezBot - veezbot.com
 // The 3D stage: the imperative viewer (features/viewer/client/viewer.js) in a div, its toolbar and status line. In
-// dev, a source change reloads the shown model, keeping the camera.
+// dev, a source change reloads the shown model, keeping the camera and the measures.
 
 import { useEffect, useRef, useState } from 'react'
 import { createViewer } from '#/features/viewer/client/viewer.js'
@@ -12,12 +12,21 @@ const TOOLS = [
   { key: 'f', label: 'Fit', title: 'Fit view (F)', run: (v: ViewerHandle) => v.fit(), on: null },
   { key: 'w', label: 'Wire', title: 'Wireframe (W)', run: (v: ViewerHandle) => v.toggleWireframe(), on: 'wireframe' },
   { key: 'g', label: 'Grid', title: 'Grid (G)', run: (v: ViewerHandle) => v.toggleGrid(), on: 'grid' },
+  { key: 'h', label: 'Hardware', title: 'Held hardware, see-through (H)', run: (v: ViewerHandle) => v.toggleGhosts(), on: 'ghosts' },
+  { key: 'x', label: 'X-ray', title: 'The part see-through (X): its holes and the held hardware through the walls',
+    run: (v: ViewerHandle) => v.toggleXray(), on: 'xray' },
+  { key: 'd', label: 'Dims', title: 'Dimensions (D): overall size, and the datasheet ones the model declares',
+    run: (v: ViewerHandle) => v.toggleDimensions(), on: 'dimensions' },
+  { key: 't', label: 'Through', title: 'Dimensions drawn through the part (T), else faint where it hides them',
+    run: (v: ViewerHandle) => v.toggleDimensionsThrough(), on: 'dimensionsThrough' },
+  { key: 'm', label: 'Measure', on: 'measuring', run: (v: ViewerHandle) => v.toggleMeasure(),
+    title: 'Measure (M): click two points, snaps to hole centers and vertices. Esc: cancel, then clear' },
 ] as const
 
 export function Stage({ modelId }: { modelId: string | null }) {
   const container = useRef<HTMLDivElement>(null)
   const viewer = useRef<ViewerHandle | null>(null)
-  const [toggles, setToggles] = useState({ wireframe: false, grid: true })
+  const [toggles, setToggles] = useState({ wireframe: false, grid: true, ghosts: true, xray: false, dimensions: true, dimensionsThrough: false, measuring: false })
   const [status, setStatus] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -26,6 +35,7 @@ export function Stage({ modelId }: { modelId: string | null }) {
     viewer.current = v
     const onKey = (e: KeyboardEvent) => {
       if (e.target !== document.body) return
+      if (e.key === 'Escape') return v.clearMeasures()
       TOOLS.find((t) => t.key === e.key.toLowerCase())?.run(v)
     }
     window.addEventListener('keydown', onKey)

@@ -4,7 +4,7 @@
 // Every hole and slot is drawn in the plate's one drawing, from the exported interfaces of what it holds.
 
 const { body } = require('../lib/occ')
-const { CHASSIS, aroundCenter, plate } = require('../lib/chassis')
+const { CHASSIS, aroundCenter, plate, plateDimensions } = require('../lib/chassis')
 const { clearanceHoles } = require('../lib/fasteners')
 const { PRINT_CLEARANCE } = require('../lib/print')
 const { rect, roundedRect } = require('../lib/shapes')
@@ -46,4 +46,4 @@ const main = () => [body(plate([
   ...strapSlots(),
 ]))]
 
-module.exports = { main }
+module.exports = { main, dimensions: plateDimensions }

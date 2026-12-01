@@ -1,7 +1,7 @@
 // VeezBot - veezbot.com
 // Raspberry Pi Zero 2 W, GPIO header soldered (Zero 2 WH). Positions from the official mechanical drawing.
 
-const { raspberryPi, mounting } = require('../lib/raspberry-pi')
+const { boardDimensions, raspberryPi, mounting } = require('../lib/raspberry-pi')
 
 const BOARD = {
   size: [65, 30],
@@ -19,5 +19,6 @@ const BOARD = {
 const RPI_ZERO_2W = mounting(BOARD)
 
 const main = () => raspberryPi(BOARD)
+const dimensions = () => boardDimensions(BOARD)
 
-module.exports = { main, RPI_ZERO_2W }
+module.exports = { main, dimensions, RPI_ZERO_2W }

@@ -3,7 +3,7 @@
 // Frame: PCB min corner at the origin, PCB bottom face at z = 0.
 // Sketch-first: PCB outline minus its hole, capacitors and chip drawn and extruded.
 
-const { body } = require('../lib/occ')
+const { body, diameter, dimension } = require('../lib/occ')
 const { circle, extrudeZ, minus, rect, union } = require('../lib/shapes')
 
 const SIZE = [24.5, 21]
@@ -20,6 +20,20 @@ const main = () => [
   body(extrudeZ(rect(CHIP.min, CHIP.max), T, T + CHIP.height), 'blackPlastic'),
 ]
 
+// Datasheet: board, its hole from the corner, the capacitors' top.
+const dimensions = () => {
+  const [[hx, hy]] = HOLES
+  const [sx, sy] = SIZE
+  return [
+    dimension('board', [0, 0, 0], [sx, 0, 0], [0, -4, 0]),
+    dimension('board', [sx, 0, 0], [sx, sy, 0], [4, 0, 0]),
+    dimension('hole x', [0, hy, T], [hx, hy, T], [0, 0, 3]),
+    dimension('hole y', [hx, 0, T], [hx, hy, T], [0, 0, 3]),
+    diameter('hole', [hx, hy, T], HOLE_DIAMETER, [0, 1, 0]),
+    dimension('height', [sx, 0, 0], [sx, 0, T + CAPACITORS.height], [4, -4, 0]),
+  ]
+}
+
 // What a printed part needs to hold the board.
 const L298N_MINI = {
   size: SIZE,
@@ -27,4 +41,4 @@ const L298N_MINI = {
   holes: { size: 'M2.5', diameter: HOLE_DIAMETER, at: HOLES },
 }
 
-module.exports = { main, L298N_MINI }
+module.exports = { main, dimensions, L298N_MINI }

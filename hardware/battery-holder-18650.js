@@ -6,7 +6,7 @@
 // holes), dividers, ends, pegs and contacts are top-view drawings.
 
 const { draw } = require('replicad')
-const { body } = require('../lib/occ')
+const { body, dimension } = require('../lib/occ')
 const { circle, extrudeX, extrudeZ, minus, rect, union } = require('../lib/shapes')
 
 const CELLS = 2
@@ -76,6 +76,19 @@ const main = () => {
   return [body(holder, 'blackPlastic'), body(extrudeZ(union(contacts), FLOOR, FLOOR + CONTACT.height), 'stainless')]
 }
 
+// Datasheet: footprint, end wall height, the pegs the plate slots.
+const dimensions = () => {
+  const y = HALF + WALL
+  const [[px0, py0], [, py1], [px1]] = PEGS
+  return [
+    dimension('width', [0, -y, 0], [WIDTH, -y, 0], [0, -4, 0]),
+    dimension('length', [WIDTH, -y, 0], [WIDTH, y, 0], [4, 0, 0]),
+    dimension('height', [0, -y, 0], [0, -y, FLOOR + END_HEIGHT], [-4, 0, 0]),
+    dimension('pegs', [px0, py0, 0], [px0, py1, 0], [-px0 - 4, 0, 0]),
+    dimension('pegs', [px0, py1, 0], [px1, py1, 0], [0, 4, 0]),
+  ]
+}
+
 // What the plate needs: its footprint and the pegs to slot.
 const BATTERY_HOLDER = {
   size: [WIDTH, BAY_LENGTH + 2 * WALL],
@@ -84,4 +97,4 @@ const BATTERY_HOLDER = {
   pegs: { size: PEG.size, at: PEGS },
 }
 
-module.exports = { main, BATTERY_HOLDER }
+module.exports = { main, dimensions, BATTERY_HOLDER }

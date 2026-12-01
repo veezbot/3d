@@ -6,7 +6,7 @@
 // Sketch-first: bar and flat arms are chamfered boxes, each arm's round end + spacer boss one revolved (x, r) profile
 // on the tilt axis; horn pockets are side-view drawings extruded along their axis.
 
-const { body } = require('../lib/occ')
+const { body, diameter, dimension } = require('../lib/occ')
 const { clearanceRadius, counterboreRadius } = require('../lib/fasteners')
 const { chamferedBox, circle, extrudeX, extrudeY, polygon, revolveX, stadium, union } = require('../lib/shapes')
 const { PRINT_CLEARANCE: C } = require('../lib/print')
@@ -70,7 +70,19 @@ const main = () => {
   return [body(yoke.cut([...tiltHorn(), ...panHorn(), ...pivot()].reduce((a, b) => a.fuse(b))))]
 }
 
+// Datasheet: room between the arms for the mount, arm and bar thickness, tilt axis to the bar.
+const dimensions = () => [
+  dimension('between arms', [X0 + ARM, Y_OUT, Z1], [X1 - ARM, Y_OUT, Z1], [0, 0, 3]),
+  dimension('arm', [X0, Y_OUT, Z1], [X0 + ARM, Y_OUT, Z1], [0, 0, 3]),
+  dimension('bar', [X0, Y_OUT, Z0], [X0, Y_IN, Z0], [-3, 0, 0]),
+  dimension('tilt axis to bar', [X1, Y_IN, AZ], [X1, AY, AZ], [3, 0, 0]),
+  dimension('height', [X1, Y_OUT, Z0], [X1, Y_OUT, Z1], [3, -3, 0]),
+  diameter('pivot', [MX1, AY, AZ], 2 * clearanceRadius(CAMERA_MOUNT.pivot.size), [0, 1, 0]),
+  diameter('counterbore', [X1, AY, AZ], 2 * counterboreRadius(CAMERA_MOUNT.pivot.size), [0, 0, 1]),
+  diameter('horn hub', [X0, AY, AZ], 2 * HORN_RADII[0], [0, 1, 0]),
+]
+
 // Pan axis (along y), where the pan servo's horn sits: x, z.
 const CAMERA_U = { panAxis: [MID_X, AZ], hornFace: Y_IN }
 
-module.exports = { main, CAMERA_U }
+module.exports = { main, dimensions, CAMERA_U }

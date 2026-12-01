@@ -5,7 +5,7 @@
 // tire = revolved profile.
 
 const { draw } = require('replicad')
-const { body } = require('../lib/occ')
+const { body, diameter, dimension } = require('../lib/occ')
 const { circle, extrudeZ, minus, polygon, revolveZ } = require('../lib/shapes')
 const { N20_MOTOR } = require('./n20-motor')
 
@@ -47,6 +47,16 @@ const tire = () => {
 
 const main = () => [body(rim(), 'whitePlastic'), body(tire(), 'blackPlastic')]
 
+// Datasheet: tire on the motor side face, rim and bore on the hub side.
+const dimensions = () => [
+  diameter('wheel', [0, 0, 0], DIAMETER),
+  dimension('width', [DIAMETER / 2, 0, 0], [DIAMETER / 2, 0, WIDTH], [3, 0, 0]),
+  diameter('rim', [0, 0, WIDTH], 2 * RIM_RADIUS, [0, 1, 0]),
+  diameter('hub', [0, 0, WIDTH + HUB.boss], 2 * HUB.radius),
+  dimension('hub boss', [-HUB.radius, 0, WIDTH], [-HUB.radius, 0, WIDTH + HUB.boss], [-3, 0, 0]),
+  diameter('bore', [0, 0, WIDTH + HUB.boss], N20_MOTOR.shaft.diameter, [0, 1, 0]),
+]
+
 const WHEEL_28 = { radius: DIAMETER / 2, width: WIDTH }
 
-module.exports = { main, WHEEL_28 }
+module.exports = { main, dimensions, WHEEL_28 }

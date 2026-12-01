@@ -3,7 +3,7 @@
 // Frame: shaft along +y, rear face of the motor can at y = 0, axis on x = 0, z = 0, can flats horizontal.
 // Sketch-first: every feature is a front-view (x, z) drawing extruded along y.
 
-const { body } = require('../lib/occ')
+const { body, diameter, dimension } = require('../lib/occ')
 const { circle, extrudeY, rect, roundedRect } = require('../lib/shapes')
 
 const DIAMETER = 12
@@ -38,6 +38,24 @@ const main = () => {
   ]
 }
 
+// Datasheet: can and gearbox on the -x side, the gearbox's front face, the shaft.
+const dimensions = () => {
+  const [gw, gh] = GEARBOX.size
+  const r = DIAMETER / 2
+  const tip = FRONT + SHAFT.length
+  return [
+    diameter('can', [0, 0, 0], DIAMETER),
+    dimension('flats', [0, 0, -FLATS / 2], [0, 0, FLATS / 2], [-r - 3, 0, 0]),
+    dimension('can', [-r, 0, 0], [-r, CAN_LENGTH, 0], [-3, 0, 0]),
+    dimension('gearbox', [-gw / 2, CAN_LENGTH, 0], [-gw / 2, FRONT, 0], [-3, 0, 0]),
+    dimension('gearbox width', [-gw / 2, FRONT, gh / 2], [gw / 2, FRONT, gh / 2], [0, 0, 3]),
+    dimension('gearbox height', [gw / 2, FRONT, -gh / 2], [gw / 2, FRONT, gh / 2], [3, 0, 0]),
+    dimension('shaft', [SHAFT.diameter / 2, FRONT, 0], [SHAFT.diameter / 2, tip, 0], [3, 0, 0]),
+    diameter('shaft', [0, tip, 0], SHAFT.diameter),
+    dimension('shaft D', [0, tip, -SHAFT.diameter / 2], [0, tip, SHAFT.flat - SHAFT.diameter / 2], [-4, 2, 0]),
+  ]
+}
+
 // What a printed part needs to hold the motor or drive from its shaft.
 const N20_MOTOR = {
   diameter: DIAMETER,
@@ -49,4 +67,4 @@ const N20_MOTOR = {
   profiles: { can: canProfile, shaft: shaftProfile },
 }
 
-module.exports = { main, N20_MOTOR }
+module.exports = { main, dimensions, N20_MOTOR }
